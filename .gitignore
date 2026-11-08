@@ -13,3 +13,8 @@ datos/
 # Herramientas y editor (locales, no son parte del proyecto)
 .playwright-mcp/
 .vscode/
+# Python (analitica/)
+__pycache__/
+
+# Tableros de Power BI (contienen los datos de la búsqueda)
+*.pbix

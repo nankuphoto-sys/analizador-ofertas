@@ -115,7 +115,7 @@ gasto_diario (independiente, por fecha)
    - Líneas: apariciones por `Calendario[Date]`, con `es_nueva` como leyenda.
    - Tabla con formato condicional: `ofertas` con titulo, empresa, encaje y url (categoría de datos: *URL web*).
    - Segmentadores: fuente, modalidad, acepta_colombia.
-6. Guarda el `.pbix` en `salidas/analitica/` y, cuando vuelvas a correr el ETL, usa **Actualizar**.
+6. Guarda el `.pbix` donde quieras dentro del proyecto (por ejemplo en `salidas/analitica/`, junto a los CSV, o en la raíz): git ignora todo `*.pbix` en cualquier carpeta porque el tablero lleva datos de la búsqueda. Cuando vuelvas a correr el ETL, usa **Actualizar**. Si mueves el `.pbix` o los CSV, Power BI pierde la ruta de origen: cámbiala en *Transformar datos → Configuración de origen de datos*.
 
 ## Excel
 

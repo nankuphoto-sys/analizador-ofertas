@@ -27,8 +27,9 @@ oferta + hoja de vida ──> agente (Claude) ──> buscar_en_hoja_de_vida ─
 
 ## Requisitos
 
-- Node.js 20 o superior
+- Node.js 20 o superior (el CI y el desarrollo usan Node 24; con 20 no se ha probado)
 - Una API key de Anthropic ([console.anthropic.com](https://console.anthropic.com/settings/keys))
+- Python 3, **solo** para la analítica (`npm run analitica`): el ETL usa únicamente la biblioteca estándar, sin instalar paquetes (probado con Python 3.15)
 
 ## Instalación
 
@@ -112,11 +113,18 @@ Para sumar otra empresa de Greenhouse, agrega su `token` (el nombre al final de 
 
 ### Equipo de agentes (Claude Code)
 
-El proyecto incluye un equipo de subagentes y tres comandos para Claude Code en `equipo-agentes/`. Para activarlos, cópialos a `.claude/` (una sola vez, desde la raíz del proyecto):
+El proyecto incluye un equipo de subagentes y tres comandos para Claude Code. Viven en dos carpetas **a propósito**:
+
+- `equipo-agentes/` es la fuente: ahí se edita. Ningún agente puede modificarla, para que no pueda darse más permisos a sí mismo ([docs/permisos-agentes.md](docs/permisos-agentes.md)).
+- `.claude/` es la copia que Claude Code lee. Ya viene en el repositorio, así que al clonarlo no hay que copiar nada.
+
+Solo cuando cambies algo en `equipo-agentes/`, vuelve a copiarlo a `.claude/` desde la raíz del proyecto:
 
 ```bash
 xcopy equipo-agentes .claude /E /I /Y
 ```
+
+Si se te olvida, `npm test` falla (`tests/equipo-sincronizado.test.mjs`) y te dice qué archivo no coincide.
 
 El equipo tiene un jefe, `analizador-ofertas`: corre la búsqueda y el análisis, decide qué miembro trabaja y es el único que habla contigo. Los otros cuatro solo le responden a él, y todo lo irreversible (cambiar código, conectar o quitar fuentes, marcar ofertas, postularse) pasa por tu aprobación.
 
@@ -183,10 +191,22 @@ Qué se guarda, qué no y por qué: [docs/memoria.md](docs/memoria.md).
 
 Lo que se encontró al usarlo (octubre 2026): de ~550 ofertas de desarrollo en Get on Board, **solo 1 era junior** y se podía postular desde Colombia en los últimos 30 días; casi todo es semi senior o senior. Por eso el filtro completa con semi senior en vez de devolver una lista vacía.
 
+### Analítica (Power BI, Excel y SQL)
+
+Un ETL en Python deja lo que el analizador va guardando (memoria, reportes de búsqueda, análisis y gasto) en CSV y en una base SQLite, listo para armar un tablero en **Power BI** o **Excel** o consultarlo con SQL: qué fuente trae mejores ofertas, qué habilidades faltan más seguido, cuánto pagan y cuánto cuesta cada análisis.
+
+```bash
+npm run analitica:prod   # con tus datos reales (memoria/ y salidas/); el resultado queda en salidas/analitica/
+npm run analitica        # entorno de desarrollo (datos/development/)
+```
+
+La salida sale de tu búsqueda personal, así que git la ignora, igual que cualquier `.pbix`. Qué limpia el ETL, el modelo de datos, las 9 consultas SQL y la guía paso a paso de Power BI y Excel: [analitica/README.md](analitica/README.md).
+
 ## Pruebas y evaluación
 
 ```bash
-npm test               # pruebas sin IA: búsqueda, verificación de evidencias, encaje y puntaje (no gastan créditos)
+npm test               # pruebas sin IA: búsqueda, verificación de evidencias, encaje, puntaje y permisos de los agentes (no gastan créditos)
+npm run test:analitica # pruebas del ETL de analítica (Python, con datos de ejemplo)
 npm run evaluar -- 3   # corre el agente 3 veces por oferta y mide aciertos e invenciones (entorno de pruebas: .env.test)
 ```
 
@@ -240,10 +260,12 @@ src/
   evaluar.ts        comando de evaluación
   verificarCarta.ts comando que revisa un borrador de postulación
 docs/               jerarquía, comunicación y permisos del equipo, límite de gasto, regla de no inventar, memoria y entornos
-equipo-agentes/     subagentes, comandos, control de permisos (hooks/) y settings.json de Claude Code; se copian a .claude/
+equipo-agentes/     fuente de los subagentes, comandos, control de permisos (hooks/) y settings.json de Claude Code; se copian a .claude/
+.claude/            la copia que lee Claude Code (idéntica a equipo-agentes/; lo comprueba npm test)
+analitica/          ETL en Python (CSV y SQLite), consultas SQL, pruebas y guía de Power BI y Excel
 greenhouse-empresas.json  empresas de Greenhouse que se consultan
-ofertas/            ofertas de ejemplo (empresas ficticias)
-casos/              lo que el agente debería concluir, escrito a mano
+ofertas/            ofertas de ejemplo con empresas ficticias (en la raíz) y vacantes reales de Aspen en Bogotá (en aspen/)
+casos/              lo que el agente debería concluir, escrito a mano (solo para las ofertas de ejemplo)
 ejemplos/           hoja de vida de ejemplo (persona ficticia)
 tests/              pruebas con Vitest
 ```

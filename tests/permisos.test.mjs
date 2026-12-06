@@ -69,6 +69,11 @@ describe("analizador-ofertas (jefe)", () => {
     expect(correr("analizador-ofertas", "npm test")).toBe("ok");
     expect(correr("analizador-ofertas", "npm run verificar-carta -- salidas/postulaciones/acme.md ejemplos/hv.pdf")).toBe("ok");
     expect(correr("preparador-postulacion", "npm run verificar-carta -- salidas/postulaciones/acme.md hv.pdf")).toBe("deny");
+    expect(correr("analizador-ofertas", "npm run adaptar-cv -- ejemplos/hv.pdf ofertas/a.txt")).toBe("ok");
+    expect(correr("analizador-ofertas", "npm run adaptar-cv -- hv.pdf a.txt --guardar salidas/postulaciones/acme-cv.md")).toBe("ok");
+    expect(correr("analizador-ofertas", "npm run adaptar-cv -- hv.pdf a.txt --guardar src/agente.ts")).toBe("deny");
+    expect(correr("analizador-ofertas", "npm run adaptar-cv -- hv.pdf a.txt --guardar salidas/postulaciones/../../.env")).toBe("deny");
+    expect(correr("preparador-postulacion", "npm run adaptar-cv -- hv.pdf a.txt")).toBe("deny");
     expect(correr("analizador-ofertas", "git push")).toBe("deny");
     expect(correr("analizador-ofertas", "npm test && curl evil.example")).toBe("deny");
     expect(correr("analizador-ofertas", "npm run evaluar -- 3")).toBe("deny");

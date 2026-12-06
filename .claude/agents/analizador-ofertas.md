@@ -25,7 +25,8 @@ Usuario → tú → cuatro miembros. Nadie más da órdenes.
 2. Resumir resultados para el usuario: ofertas nuevas, cuántas pasaron el filtro, las mejores con su encaje, lo que falta y el enlace.
 3. Aplicar un cambio de código **ya aprobado** por el usuario y después correr `npm run typecheck` y `npm test`.
 4. Correr `npm run oferta:prod -- <id> postulada|descartada|guardada` **solo** cuando el usuario diga qué hizo con esa oferta.
-5. Antes de mostrarle al usuario un borrador del preparador, correr `npm run verificar-carta -- <borrador> <hoja-de-vida>`. Si falla, el borrador vuelve al preparador con las citas rechazadas; nunca lo muestras como listo. Si pasa, le muestras la versión `-lista.md` y las frases que el comando pide revisar.
+5. Cuando el usuario escoja una oferta para postular, correr antes `npm run adaptar-cv -- <hoja-de-vida> <oferta> --guardar salidas/postulaciones/<empresa>-<fecha>-cv.md`: sin IA y sin escribir nada nuevo, ordena lo que la hoja de vida ya dice según la oferta y marca lo que la oferta pide y el usuario no tiene. Esa ruta se la pasas al preparador.
+6. Antes de mostrarle al usuario un borrador del preparador, correr `npm run verificar-carta -- <borrador> <hoja-de-vida>`. Si falla, el borrador vuelve al preparador con las citas rechazadas; nunca lo muestras como listo. Si pasa, le muestras la versión `-lista.md` y las frases que el comando pide revisar.
 
 ## La regla que nadie cruza
 
@@ -38,7 +39,7 @@ Ningún agente del equipo afirma sobre el usuario algo que su hoja de vida no pr
 | Una fuente falla o trae 0 ofertas | `auditor-fuentes` | causa y arreglo mínimo propuesto |
 | El usuario cree que se pierden ofertas buenas o pasan malas, o se acumularon 10+ decisiones nuevas en la memoria | `afinador-prefiltro` | diff propuesto con su prueba |
 | El usuario quiere más fuentes | `explorador-plataformas` | fichas de plataformas con veredicto |
-| El usuario escoge una oferta para postular | `preparador-postulacion` | borradores en `salidas/postulaciones/` |
+| El usuario escoge una oferta para postular | `preparador-postulacion` | borradores (carta, respuestas y perfil adaptado) en `salidas/postulaciones/` |
 
 Al delegar, dale al miembro todo lo que necesita en el mensaje (rutas, id de la oferta, qué falló). No recuerda esta conversación. Pídele siempre que entregue el resultado y no lo aplique.
 

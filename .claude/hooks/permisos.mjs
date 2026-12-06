@@ -26,6 +26,8 @@ export const POLITICAS = {
       // Con ":prod" corre en producción (tu hoja de vida y tu memoria reales); sin sufijo corre en desarrollo, sin llave.
       /^npm run (buscar|analizar|oferta|olvidar|verificar-carta)(:prod)? -- .+$/,
       /^npm run oferta(:prod)? -- --lista( --estado=\w+)?$/,
+      // Sin IA y sin red: reordena la hoja de vida según la oferta. Solo puede guardar en salidas/postulaciones/.
+      /^npm run adaptar-cv -- [\w./-]+ [\w./-]+( --guardar salidas\/postulaciones\/[\w.-]+\.md)?$/,
       /^npm run typecheck$/,
       /^npm test( -- [\w./-]+)?$/,
     ],

@@ -84,6 +84,12 @@ describe("analizador-ofertas (jefe)", () => {
     expect(correr("analizador-ofertas", "npm run analizar:prod -- ofertas/a.txt hv.pdf")).toBe("ok");
     expect(correr("analizador-ofertas", "npm run oferta:prod -- --lista")).toBe("ok");
     expect(correr("analizador-ofertas", "npm run oferta:prod -- gob-123 descartada")).toBe("ask");
+    // Las etapas nuevas también piden aprobación, igual que cualquier estado futuro.
+    for (const estado of ["entrevista", "con_oferta", "rechazada", "vista"]) {
+      expect(correr("analizador-ofertas", `npm run oferta:prod -- gob-123 ${estado}`), estado).toBe("ask");
+    }
+    expect(correr("analizador-ofertas", "npm run oferta:prod -- gob-123 entrevista --fecha=2026-12-10T15:00")).toBe("ask");
+    expect(correr("analizador-ofertas", "npm run oferta:prod -- --lista --estado=entrevista")).toBe("ok");
     expect(correr("analizador-ofertas", "npm run olvidar:prod -- --todo --confirmar")).toBe("ask");
     expect(correr("analizador-ofertas", "npm run buscar:prod -- hv.pdf --sin-cache")).toBe("ask");
     expect(correr("analizador-ofertas", "npm run buscar:prod -- hv.pdf --analizar=20")).toBe("ask");

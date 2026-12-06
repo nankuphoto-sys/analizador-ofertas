@@ -29,11 +29,16 @@ WHERE tipo = 'obligatorio'
 GROUP BY estado
 ORDER BY requisitos DESC;
 
--- 4. Embudo de la búsqueda: vistas -> analizadas -> buen encaje -> postuladas.
+-- 4. Embudo de la búsqueda: vistas -> analizadas -> buen encaje -> postuladas -> entrevistas -> con oferta.
+-- El estado de una oferta es el actual, así que cada etapa cuenta también las que ya pasaron a una posterior:
+-- «postuladas» incluye las que están en entrevista, con oferta o rechazadas. Una rechazada no dice si llegó a
+-- entrevista, así que «entrevistas» puede quedar por debajo de la realidad.
 SELECT COUNT(*)                                              AS vistas,
        COUNT(encaje)                                         AS analizadas,
        SUM(CASE WHEN encaje >= 60 THEN 1 ELSE 0 END)         AS encaje_60_o_mas,
-       SUM(CASE WHEN estado_memoria = 'postulada' THEN 1 ELSE 0 END) AS postuladas
+       SUM(CASE WHEN estado_memoria IN ('postulada', 'entrevista', 'con_oferta', 'rechazada') THEN 1 ELSE 0 END) AS postuladas,
+       SUM(CASE WHEN estado_memoria IN ('entrevista', 'con_oferta') THEN 1 ELSE 0 END) AS entrevistas,
+       SUM(CASE WHEN estado_memoria = 'con_oferta' THEN 1 ELSE 0 END) AS con_oferta
 FROM ofertas
 WHERE fuente <> 'Manual';
 

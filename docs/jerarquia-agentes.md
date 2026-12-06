@@ -28,7 +28,7 @@ La herramienta ya impone esta forma:
 | Decisión | Quién decide | Quién la ejecuta |
 | --- | --- | --- |
 | Postularse a una oferta | Usuario | Usuario (nadie del equipo envía nada) |
-| Marcar una oferta como postulada/descartada/guardada | Usuario | Jefe (`npm run oferta`) |
+| Marcar una oferta como postulada/entrevista/con_oferta/rechazada/descartada/guardada | Usuario | Jefe (`npm run oferta`) |
 | Cambiar código (prefiltro, fuentes, nuevas fuentes) | Usuario | Jefe, o el auditor de fuentes en su carpeta, después del «sí» |
 | Conectar o quitar una fuente | Usuario | Jefe |
 | Borrar la memoria o el caché | Usuario | Jefe (`npm run olvidar`) |

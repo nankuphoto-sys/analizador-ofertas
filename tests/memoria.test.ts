@@ -9,6 +9,7 @@ import {
   claveCache,
   esNueva,
   estaCerrada,
+  fechaValida,
   guardarEnCache,
   guardarMemoria,
   huella,
@@ -84,6 +85,49 @@ describe("historial de ofertas", () => {
   });
 });
 
+describe("etapas después de postular", () => {
+  const base = () => registrarVistas(memoriaVacia(), [oferta], ahora);
+
+  it("entrevista, con oferta y rechazada también cierran la oferta: no vuelve a salir en las búsquedas", () => {
+    for (const estado of ["entrevista", "con_oferta", "rechazada"] as const) {
+      expect(estaCerrada(cambiarEstado(base(), "o1", estado, ahora), "o1"), estado).toBe(true);
+    }
+  });
+
+  it("la entrevista guarda su fecha, con hora o sin ella", () => {
+    expect(cambiarEstado(base(), "o1", "entrevista", ahora, undefined, "2026-12-10").ofertas.o1.fecha).toBe("2026-12-10");
+    expect(cambiarEstado(base(), "o1", "entrevista", ahora, undefined, "2026-12-10T15:00").ofertas.o1.fecha).toBe("2026-12-10T15:00");
+    expect(cambiarEstado(base(), "o1", "entrevista", ahora).ofertas.o1.fecha).toBeUndefined();
+  });
+
+  it("rechaza una fecha que no existe en vez de corregirla en silencio", () => {
+    for (const fecha of ["2026-02-30", "2026-13-01", "2026-12-10T25:00", "2026-12-10T10:61", "10/12/2026", "mañana"]) {
+      expect(() => cambiarEstado(base(), "o1", "entrevista", ahora, undefined, fecha), fecha).toThrow(/no es válida/);
+    }
+    expect(fechaValida("2028-02-29")).toBe(true);
+    expect(fechaValida("2026-02-29")).toBe(false);
+  });
+
+  it("la fecha solo va con «entrevista»", () => {
+    expect(() => cambiarEstado(base(), "o1", "postulada", ahora, undefined, "2026-12-10")).toThrow(/solo va con el estado "entrevista"/);
+  });
+
+  it("al pasar de etapa no se arrastran la fecha ni el motivo de la anterior", () => {
+    let m = cambiarEstado(base(), "o1", "entrevista", ahora, "primera ronda técnica", "2026-12-10T15:00");
+    expect(m.ofertas.o1).toMatchObject({ estado: "entrevista", motivo: "primera ronda técnica", fecha: "2026-12-10T15:00" });
+    m = cambiarEstado(m, "o1", "con_oferta", ahora);
+    expect(m.ofertas.o1.estado).toBe("con_oferta");
+    expect(m.ofertas.o1.fecha).toBeUndefined();
+    expect(m.ofertas.o1.motivo).toBeUndefined();
+  });
+
+  it("reprogramar una entrevista cambia la fecha", () => {
+    let m = cambiarEstado(base(), "o1", "entrevista", ahora, undefined, "2026-12-10");
+    m = cambiarEstado(m, "o1", "entrevista", ahora, undefined, "2026-12-12T09:30");
+    expect(m.ofertas.o1.fecha).toBe("2026-12-12T09:30");
+  });
+});
+
 describe("caché de análisis", () => {
   const clave = claveCache({ ofertaId: "o1", ...vigentes });
   const conCache = guardarEnCache(memoriaVacia(), clave, { ofertaId: "o1", publicada: new Date("2026-11-01"), resultado }, ahora);
@@ -121,6 +165,22 @@ describe("archivo de memoria", () => {
     const m = guardarEnCache(registrarVistas(memoriaVacia(), [oferta], ahora), "k", { ofertaId: "o1", publicada: ahora, resultado }, ahora);
     await guardarMemoria(m, ruta);
     expect((await cargarMemoria(ruta)).memoria).toEqual(m);
+  });
+
+  it("un historial guardado antes de las etapas nuevas se lee igual; y los estados nuevos se guardan y vuelven", async () => {
+    const ruta = join(carpeta, "memoria.json");
+    const anterior = {
+      version: 1,
+      hojaDeVida: null,
+      ofertas: { o1: { titulo: "Dev", empresa: "Ejemplo", estado: "postulada", vistaPorPrimeraVez: ahora.toISOString(), cambiadoEl: ahora.toISOString() } },
+      cache: {},
+    };
+    await writeFile(ruta, JSON.stringify(anterior));
+    const { memoria, escribible } = await cargarMemoria(ruta);
+    expect(escribible).toBe(true);
+    expect(memoria.ofertas.o1.estado).toBe("postulada");
+    await guardarMemoria(cambiarEstado(memoria, "o1", "entrevista", ahora, undefined, "2026-12-10T15:00"), ruta);
+    expect((await cargarMemoria(ruta)).memoria.ofertas.o1).toMatchObject({ estado: "entrevista", fecha: "2026-12-10T15:00" });
   });
 
   it("si el archivo está corrupto avisa, sigue sin memoria y no permite sobrescribirlo", async () => {

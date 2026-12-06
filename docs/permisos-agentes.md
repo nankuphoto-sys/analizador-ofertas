@@ -23,7 +23,7 @@ Cada agente tiene acceso solo a lo que necesita para su tarea. Esto se aplica en
 | **preparador-postulacion** | Read, Write | análisis y reportes de `salidas/`, `ejemplos/`, y la hoja de vida (pdf/txt/md/docx, también fuera del proyecto, nunca en carpetas ocultas) | solo `salidas/postulaciones/*.md` | ninguno | no |
 
 Lo que el jefe puede correr pero **te pregunta antes** (el hook responde «ask»):
-- `npm run oferta -- <id> postulada|descartada|guardada`;
+- cualquier cambio de estado: `npm run oferta -- <id> <estado>` (postulada, entrevista, con_oferta, rechazada, descartada, guardada…). Listar con `--lista` no pregunta;
 - `npm run olvidar`;
 - `npm run buscar` con `--sin-cache` o con `--analizar` mayor a 10.
 

@@ -20,10 +20,27 @@ export const VERSION_FORMATO = 1;
 /** Los análisis de ofertas publicadas hace más de esto se borran solos. */
 export const DIAS_CACHE = 90;
 
-export const ESTADOS_OFERTA = ["vista", "guardada", "postulada", "descartada"] as const;
+/**
+ * Etapas de una oferta. Las tres últimas antes de «descartada» siguen el proceso después de postular:
+ * `entrevista` (con fecha), `con_oferta` (te hicieron una oferta de trabajo) y `rechazada` (la empresa dijo que no;
+ * `descartada` es cuando la descartas tú).
+ */
+export const ESTADOS_OFERTA = ["vista", "guardada", "postulada", "entrevista", "con_oferta", "rechazada", "descartada"] as const;
 export type EstadoOferta = (typeof ESTADOS_OFERTA)[number];
-/** Estados que el usuario decidió: la oferta no vuelve a aparecer en las búsquedas. */
-export const ESTADOS_CERRADOS: readonly EstadoOferta[] = ["postulada", "descartada"];
+/** Estados que el usuario decidió o que ya están en proceso: la oferta no vuelve a aparecer en las búsquedas. */
+export const ESTADOS_CERRADOS: readonly EstadoOferta[] = ["postulada", "entrevista", "con_oferta", "rechazada", "descartada"];
+
+/** «2026-12-10» o «2026-12-10T15:00» (hora local, sin zona). */
+const FECHA = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/;
+
+/** ¿Es una fecha que existe? Rechaza «2026-02-30» y «2026-12-10T25:00», que `Date` corregiría en silencio. */
+export function fechaValida(texto: string): boolean {
+  const p = FECHA.exec(texto);
+  if (!p) return false;
+  const [anio, mes, dia, hora = 0, minuto = 0] = p.slice(1).map((x) => (x === undefined ? undefined : Number(x))) as number[];
+  const f = new Date(Date.UTC(anio, mes - 1, dia, hora, minuto));
+  return f.getUTCFullYear() === anio && f.getUTCMonth() === mes - 1 && f.getUTCDate() === dia && hora < 24 && minuto < 60;
+}
 
 // que_destacar se guarda ya verificado, como texto (ver Resultado en esquema.ts).
 const ResultadoSchema = AnalisisSchema.extend({
@@ -39,6 +56,8 @@ const OfertaVistaSchema = z.object({
   vistaPorPrimeraVez: z.iso.datetime(),
   cambiadoEl: z.iso.datetime(),
   motivo: z.string().optional(),
+  /** Solo en «entrevista»: cuándo es. */
+  fecha: z.string().refine(fechaValida, "fecha inválida (AAAA-MM-DD o AAAA-MM-DDTHH:MM)").optional(),
 });
 
 const EntradaCacheSchema = z.object({
@@ -141,13 +160,35 @@ export function registrarVistas(
   return { ...m, ofertas: { ...m.ofertas, ...nuevas } };
 }
 
-/** Cambia la decisión del usuario sobre una oferta. Solo la llama un comando del usuario, nunca el agente. */
-export function cambiarEstado(m: Memoria, ofertaId: string, estado: EstadoOferta, ahora: Date, motivo?: string): Memoria {
+/**
+ * Cambia la decisión del usuario sobre una oferta. Solo la llama un comando del usuario, nunca el agente.
+ * El motivo y la fecha de la etapa anterior no se arrastran: cada cambio trae los suyos. La fecha solo va con «entrevista».
+ */
+export function cambiarEstado(
+  m: Memoria,
+  ofertaId: string,
+  estado: EstadoOferta,
+  ahora: Date,
+  motivo?: string,
+  fechaEntrevista?: string,
+): Memoria {
   const actual = m.ofertas[ofertaId];
   if (!actual) throw new Error(`La oferta "${ofertaId}" no está en el historial. Corre una búsqueda primero o revisa el id.`);
-  const fecha = ahora.toISOString();
-  const { motivo: _anterior, ...resto } = actual;
-  return { ...m, ofertas: { ...m.ofertas, [ofertaId]: { ...resto, estado, cambiadoEl: fecha, ...(motivo ? { motivo } : {}) } } };
+  if (fechaEntrevista !== undefined) {
+    if (estado !== "entrevista") throw new Error(`--fecha solo va con el estado "entrevista", no con "${estado}".`);
+    if (!fechaValida(fechaEntrevista)) {
+      throw new Error(`La fecha "${fechaEntrevista}" no es válida. Usa AAAA-MM-DD o AAAA-MM-DDTHH:MM, por ejemplo 2026-12-10T15:00.`);
+    }
+  }
+  const cambiadoEl = ahora.toISOString();
+  const { motivo: _motivo, fecha: _fecha, ...resto } = actual;
+  return {
+    ...m,
+    ofertas: {
+      ...m.ofertas,
+      [ofertaId]: { ...resto, estado, cambiadoEl, ...(motivo ? { motivo } : {}), ...(fechaEntrevista ? { fecha: fechaEntrevista } : {}) },
+    },
+  };
 }
 
 export const leerCache = (m: Memoria, clave: string): Resultado | undefined => m.cache[clave]?.resultado;

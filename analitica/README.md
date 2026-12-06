@@ -52,7 +52,7 @@ gasto_diario (independiente, por fecha)
 
 ## SQL
 
-`consultas.sql` tiene 9 consultas: encaje por fuente, brechas más repetidas, cumplimiento de obligatorios (con `SUM() OVER ()`), embudo vistas → analizadas → postuladas, salario por modalidad, tendencia por día, ofertas que se repiten sin analizar, gasto acumulado (función de ventana) y un control de calidad que recalcula el encaje desde los requisitos. Las pruebas comprueban que todas corren.
+`consultas.sql` tiene 9 consultas: encaje por fuente, brechas más repetidas, cumplimiento de obligatorios (con `SUM() OVER ()`), embudo vistas → analizadas → postuladas → entrevistas → con oferta, salario por modalidad, tendencia por día, ofertas que se repiten sin analizar, gasto acumulado (función de ventana) y un control de calidad que recalcula el encaje desde los requisitos. Las pruebas comprueban que todas corren.
 
 ## Power BI (Power BI Desktop, gratis en Windows)
 
@@ -83,7 +83,10 @@ gasto_diario (independiente, por fecha)
    Vistas = CALCULATE([Ofertas], KEEPFILTERS(ofertas[fuente] <> "Manual"))
    Analizadas = CALCULATE([Vistas], NOT ISBLANK(ofertas[encaje]))
    Ofertas 60+ = CALCULATE([Vistas], ofertas[encaje] >= 60)
-   Postuladas = CALCULATE([Vistas], ofertas[estado_memoria] = "postulada") + 0
+   -- Cada etapa cuenta también las que ya pasaron a una posterior (el estado es el actual)
+   Postuladas = CALCULATE([Vistas], ofertas[estado_memoria] IN {"postulada", "entrevista", "con_oferta", "rechazada"}) + 0
+   Entrevistas = CALCULATE([Vistas], ofertas[estado_memoria] IN {"entrevista", "con_oferta"}) + 0
+   Con oferta = CALCULATE([Vistas], ofertas[estado_memoria] = "con_oferta") + 0
    Encaje promedio = AVERAGE(ofertas[encaje])
    % obligatorios cumplidos =
        DIVIDE(
@@ -111,7 +114,7 @@ gasto_diario (independiente, por fecha)
    - Tarjetas: Ofertas, Encaje promedio, Ofertas 60+, Gasto USD.
    - Barras: Encaje promedio por `fuente`.
    - Barras horizontales: Top 10 `palabras_faltantes[palabra]` por número de análisis (qué aprender primero).
-   - Embudo: vistas → analizadas → 60+ → postuladas.
+   - Embudo: vistas → analizadas → 60+ → postuladas → entrevistas → con oferta.
    - Líneas: apariciones por `Calendario[Date]`, con `es_nueva` como leyenda.
    - Tabla con formato condicional: `ofertas` con titulo, empresa, encaje y url (categoría de datos: *URL web*).
    - Segmentadores: fuente, modalidad, acepta_colombia.

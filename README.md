@@ -228,13 +228,16 @@ La búsqueda y `npm run analizar` muestran cuánto costó cada análisis y cuán
 La búsqueda recuerda, en `memoria/memoria.json` en producción (y en `datos/<entorno>/memoria/` en los otros entornos; local, ignorado por git):
 
 - **Qué ofertas ya viste**: el reporte marca con 🆕 las nuevas desde la última búsqueda.
-- **Tus decisiones**: las ofertas a las que te postulaste o que descartaste no vuelven a salir.
+- **Tus decisiones y en qué etapa va cada postulación**: las ofertas a las que te postulaste, que descartaste o que van en proceso (entrevista, con oferta, rechazada) no vuelven a salir.
 - **Los análisis ya hechos**: no se pagan dos veces. Se vuelven a pedir solos si cambia tu hoja de vida, el prompt o el modelo.
 
 ```bash
 npm run oferta:prod -- <id> postulada         # o descartada, guardada; el id sale en el reporte
 npm run oferta:prod -- <id> descartada --motivo="no es remoto de verdad"
-npm run oferta:prod -- --lista                # historial (--estado=postulada para filtrar)
+npm run oferta:prod -- <id> entrevista --fecha=2026-12-10T15:00   # la fecha es opcional (también AAAA-MM-DD)
+npm run oferta:prod -- <id> con_oferta        # te hicieron una oferta de trabajo
+npm run oferta:prod -- <id> rechazada --motivo="buscan más años de experiencia"   # la empresa dijo que no
+npm run oferta:prod -- --lista                # historial (--estado=entrevista para filtrar)
 npm run olvidar:prod -- --cache               # borra los análisis guardados; también --oferta=<id> o --todo --confirmar
 ```
 
@@ -309,7 +312,7 @@ src/
   argumentos.ts     lee y valida las opciones de la línea de comandos
   analizar.ts       comando para una oferta
   buscar.ts         comando de búsqueda
-  oferta.ts         marca ofertas como postuladas, descartadas o guardadas
+  oferta.ts         marca en qué etapa va cada oferta: guardada, postulada, entrevista, con oferta, rechazada o descartada
   olvidar.ts        borra memoria o caché
   evaluar.ts        comando de evaluación
   verificarCarta.ts comando que revisa un borrador de postulación

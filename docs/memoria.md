@@ -47,12 +47,13 @@ Por cada oferta vista, con su `id` de Get on Board:
 
 | Campo | Valores | Para qué |
 | --- | --- | --- |
-| `estado` | `nueva`, `vista`, `guardada`, `postulada`, `descartada` | No mostrar de nuevo las descartadas ni las postuladas; marcar las nuevas en el reporte. |
+| `estado` | `nueva`, `vista`, `guardada`, `postulada`, `entrevista`, `con_oferta`, `rechazada`, `descartada` | No mostrar de nuevo las que ya cerraste o están en proceso (todas menos `nueva`, `vista` y `guardada`); marcar las nuevas en el reporte. `rechazada` es cuando la empresa dice que no; `descartada`, cuando la descartas tú. |
 | `vistaPorPrimeraVez` | fecha | Saber qué es nuevo desde la última búsqueda. |
 | `cambiadoEl` | fecha | Orden e higiene. |
 | `motivo` (opcional) | texto corto del usuario | "No es remoto de verdad". Solo si el usuario lo escribe. |
+| `fecha` (opcional) | `AAAA-MM-DD` o `AAAA-MM-DDTHH:MM`, hora local | Solo con `entrevista`: cuándo es. Se valida que la fecha exista. Al cambiar de etapa se borra, igual que el motivo. |
 
-El estado lo cambia solo el usuario (por comando o desde el reporte), nunca el agente.
+El estado lo cambia solo el usuario (por comando o desde el reporte), nunca el agente. Las etapas `entrevista`, `con_oferta` y `rechazada` se agregaron sin cambiar `version`: un archivo anterior se lee igual.
 
 ### 4. Caché de análisis (para no pagar dos veces lo mismo)
 

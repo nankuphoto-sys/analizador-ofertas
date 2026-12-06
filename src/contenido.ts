@@ -119,7 +119,7 @@ const recorte = (t: string, max = 8) => {
   return `«${p.slice(0, max).join(" ")}${p.length > max ? "…" : ""}»`;
 };
 
-interface Cargo {
+export interface Cargo {
   titulo: string;
   cuerpo: string[];
 }
@@ -127,7 +127,7 @@ interface Cargo {
 /** «OTROS PROYECTOS», «AGENTES DE IA Y OTROS PROYECTOS»: un título de sección que no reconocimos, no una viñeta. */
 const esTituloSuelto = (l: string) => /^[\p{Lu}\s&/,-]+$/u.test(l) && palabrasDe(l) >= 2 && palabrasDe(l) <= 8;
 
-function cargosDe(lineas: string[], tituloPorDefecto: string): Cargo[] {
+export function cargosDe(lineas: string[], tituloPorDefecto: string): Cargo[] {
   const cargos: Cargo[] = [];
   let actual: Cargo | undefined;
   for (const l of lineas) {

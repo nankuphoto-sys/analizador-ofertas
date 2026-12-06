@@ -23,7 +23,8 @@
     "revisar-contenido": "tsx src/revisarContenido.ts",
     "analitica": "python analitica/etl.py",
     "analitica:prod": "cross-env APP_ENV=production python analitica/etl.py",
-    "test:analitica": "python -m unittest discover -s analitica"
+    "test:analitica": "python -m unittest discover -s analitica",
+    "adaptar-cv": "tsx src/adaptarCV.ts"
   },
   "author": "Jonathan Mena Ríos",
   "license": "MIT",

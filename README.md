@@ -177,6 +177,24 @@ npm run verificar-carta -- salidas/postulaciones/<empresa>-<fecha>.md mi-hoja-de
 
 Si una cita no aparece en tu hoja de vida, el borrador vuelve al preparador. Si todas aparecen, deja al lado la versión `-lista.md`, sin marcas, y te muestra las frases con cifras o tecnologías que no traen cita, para que las revises tú.
 
+## Adaptar tu hoja de vida a una oferta
+
+Antes de escribir nada, el jefe corre `adaptar-cv`. También puedes correrlo tú. No usa IA, no gasta créditos y **no escribe ni una palabra nueva**: solo sube primero lo que tu hoja de vida ya dice y que se parece a la oferta.
+
+```bash
+npm run adaptar-cv -- mi-hoja-de-vida.pdf oferta.txt                                            # lo muestra
+npm run adaptar-cv -- mi-hoja-de-vida.pdf oferta.txt --guardar salidas/postulaciones/acme-cv.md   # lo guarda
+```
+
+- Dice qué tecnologías pide la oferta, cuáles tiene tu hoja de vida y cuáles **no tienes (no las afirmes)**.
+- Dentro de cada cargo sube primero las viñetas que hablan de lo que pide la oferta. La Experiencia conserva su orden cronológico.
+- Ordena los proyectos por parecido con la oferta (los que no se parecen puedes quitarlos) y pone primero las habilidades que la oferta nombra.
+- Avisa si tienes una tecnología que la oferta pide y tu perfil no la nombra.
+
+Todo el texto sale copiado de tu hoja de vida. Lo que sí hay que redactar, un perfil escrito para la oferta, lo hace `preparador-postulacion` en su sección `## Perfil adaptado`, con cada frase citada entre `[[ ]]` y comprobada con `verificar-carta`.
+
+Límite: solo reconoce las tecnologías del diccionario de `src/prefiltro.ts`, y no distingue lo indispensable de «será un plus». No entiende sinónimos ni funciones («liderar», «atención al cliente»). El código está en `src/adaptar.ts`.
+
 Para trabajar directamente con el jefe:
 
 ```bash
@@ -285,6 +303,7 @@ src/
   reporte.ts        arma el reporte de la búsqueda
   documentos.ts     lee PDF o texto
   legibilidad.ts    prueba sin IA de qué saca un lector automático (ATS) de la hoja de vida
+  adaptar.ts        hoja de vida adaptada a una oferta: reordena lo que ya dice, sin escribir nada nuevo
   contenido.ts      revisión sin IA de cómo está contada la hoja de vida (perfil, viñetas, cifras, habilidades)
   puntaje.ts        compara la salida con lo esperado
   argumentos.ts     lee y valida las opciones de la línea de comandos
@@ -296,6 +315,7 @@ src/
   verificarCarta.ts comando que revisa un borrador de postulación
   revisarLegibilidad.ts comando de la prueba de legibilidad
   revisarContenido.ts comando de la revisión de contenido
+  adaptarCV.ts      comando que adapta la hoja de vida a una oferta
 docs/               jerarquía, comunicación y permisos del equipo, límite de gasto, regla de no inventar, memoria y entornos
 equipo-agentes/     fuente de los subagentes, comandos, control de permisos (hooks/) y settings.json de Claude Code; se copian a .claude/
 .claude/            la copia que lee Claude Code (idéntica a equipo-agentes/; lo comprueba npm test)

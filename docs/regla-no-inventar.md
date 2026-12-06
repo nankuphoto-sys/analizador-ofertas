@@ -12,6 +12,8 @@ Es la regla que justifica el proyecto: una postulación con una experiencia inve
 | Consejo de «qué destacar» | modelo | `verificarConsejos` (`src/verificar.ts`) | el consejo se quita y se avisa; los válidos se muestran con su cita |
 | Palabras clave «faltantes» | modelo | `filtrarPalabrasFaltantes` | si sí está en la hoja de vida, se quita de faltantes |
 | Carta y respuestas de postulación | `preparador-postulacion` | `npm run verificar-carta` (`src/carta.ts`), que corre el jefe | el borrador vuelve al preparador; nunca se muestra como listo |
+| Hoja de vida adaptada a una oferta (viñetas, proyectos y habilidades reordenados) | nadie: código sin IA (`src/adaptar.ts`, `npm run adaptar-cv`) | no escribe nada nuevo: solo copia y reordena líneas de la hoja de vida (una prueba lo comprueba con `contieneFrase`) | — |
+| Perfil adaptado a una oferta | `preparador-postulacion` | igual que la carta: `npm run verificar-carta` | el borrador vuelve al preparador; nunca se muestra como listo |
 | Encaje (%) | nadie | se calcula en código con los requisitos ya verificados | — |
 
 Lo que el código deja pasar, siempre se puede rastrear: cada requisito, consejo y frase de carta aprobada trae su cita de la hoja de vida.
@@ -34,4 +36,5 @@ Lo que el código deja pasar, siempre se puede rastrear: cada requisito, consejo
 
 - `tests/verificar.test.ts`: requisitos y consejos con cita inventada se rechazan.
 - `tests/carta.test.ts`: citas inventadas, frases sin cita y la sección de dudas.
+- `tests/adaptar.test.ts`: cada línea de la hoja de vida adaptada sale copiada de la hoja de vida, y lo que la oferta pide y no tienes nunca pasa a «lo tienes».
 - `npm run evaluar`: la métrica «invenciones» (requisitos dados por cumplidos sin estar en la hoja de vida) tiene que seguir en 0.

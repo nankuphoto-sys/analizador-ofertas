@@ -86,6 +86,24 @@ Muestra lo que reconoció (correo, teléfono, enlaces, secciones con su número 
 
 Es aproximada: cada ATS usa su propio lector de PDF y esta prueba usa el del proyecto. Revisa la legibilidad, no la calidad del contenido ni el encaje con una oferta. El código está en `src/legibilidad.ts`.
 
+## Revisar cómo está contada tu hoja de vida
+
+La prueba anterior mira si un ATS la lee; esta mira lo que verá un reclutador, sección por sección. Tampoco usa IA, ni gasta créditos, ni guarda nada:
+
+```bash
+npm run revisar-contenido -- mi-hoja-de-vida.pdf
+```
+
+Señala, con la frase citada y el cargo al que pertenece:
+
+- **Perfil**: muy corto (menos de 25 palabras), muy largo (más de 120) o con lugares comunes («proactivo», «apasionado», «orientado a resultados»…).
+- **Experiencia y proyectos**: un cargo sin descripción, un cargo con varias viñetas y ninguna cifra, más de 8 viñetas en un cargo, viñetas que abren con «responsable de», «apoyo en», «participé»… (dicen que estabas ahí, no qué hiciste), viñetas de más de 45 palabras y el mismo verbo al inicio de 3 viñetas o más.
+- **Habilidades**: menos de 6 términos, más de 60 o repetidos. **Formación**: sin ningún año. **Idiomas**: un idioma sin nivel.
+
+También cuenta cuántas viñetas traen una cifra. La revisión **no inventa ni sugiere números**: si no tienes el dato, cuenta el resultado con palabras. Y no juzga si lo que dices es verdad.
+
+Es una revisión por reglas y es aproximada. Un PDF no guarda las viñetas, así que las reconstruye uniendo las líneas partidas y puede equivocarse, por ejemplo contando como dos viñetas una que tiene dos frases en líneas separadas. Léela con criterio. El código está en `src/contenido.ts`.
+
 ## Buscar ofertas automáticamente
 
 ```bash
@@ -267,6 +285,7 @@ src/
   reporte.ts        arma el reporte de la búsqueda
   documentos.ts     lee PDF o texto
   legibilidad.ts    prueba sin IA de qué saca un lector automático (ATS) de la hoja de vida
+  contenido.ts      revisión sin IA de cómo está contada la hoja de vida (perfil, viñetas, cifras, habilidades)
   puntaje.ts        compara la salida con lo esperado
   argumentos.ts     lee y valida las opciones de la línea de comandos
   analizar.ts       comando para una oferta
@@ -276,6 +295,7 @@ src/
   evaluar.ts        comando de evaluación
   verificarCarta.ts comando que revisa un borrador de postulación
   revisarLegibilidad.ts comando de la prueba de legibilidad
+  revisarContenido.ts comando de la revisión de contenido
 docs/               jerarquía, comunicación y permisos del equipo, límite de gasto, regla de no inventar, memoria y entornos
 equipo-agentes/     fuente de los subagentes, comandos, control de permisos (hooks/) y settings.json de Claude Code; se copian a .claude/
 .claude/            la copia que lee Claude Code (idéntica a equipo-agentes/; lo comprueba npm test)

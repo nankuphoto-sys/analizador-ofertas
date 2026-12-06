@@ -10,6 +10,8 @@ datos/
 # Hojas de vida reales: datos personales, nunca al repositorio (la de ejemplo es ejemplos/hoja-de-vida-laura.txt)
 *.pdf
 *.docx
+# Única excepción: PDF de prueba con una persona ficticia (tests/legibilidad.test.ts). No agregar otros.
+!tests/fixtures/hoja-letras-separadas.pdf
 # Herramientas y editor (locales, no son parte del proyecto)
 .playwright-mcp/
 .vscode/

@@ -19,6 +19,7 @@
     "olvidar:prod": "cross-env APP_ENV=production tsx src/olvidar.ts",
     "evaluar": "cross-env APP_ENV=test tsx src/evaluar.ts",
     "verificar-carta": "tsx src/verificarCarta.ts",
+    "legibilidad": "tsx src/revisarLegibilidad.ts",
     "analitica": "python analitica/etl.py",
     "analitica:prod": "cross-env APP_ENV=production python analitica/etl.py",
     "test:analitica": "python -m unittest discover -s analitica"

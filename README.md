@@ -71,6 +71,21 @@ Advertencias:
 
 El JSON completo queda en `salidas/`.
 
+## Revisar que tu hoja de vida se lea bien
+
+Antes de postular, comprueba qué saca un lector automático (como el de un ATS) de tu PDF. No usa IA, no gasta créditos y no guarda nada:
+
+```bash
+npm run legibilidad -- mi-hoja-de-vida.pdf           # agrega --texto para ver el texto tal como salió
+```
+
+Muestra lo que reconoció (correo, teléfono, enlaces, secciones con su número de líneas, periodos de fechas y palabras) y lo que conviene arreglar:
+
+- **Problemas** (el comando termina con código 1): casi no sale texto (PDF escaneado o imagen), no hay correo legible, o un título de sección sale con las letras separadas («E X P E R I E N C I A», lo que pasa con el espaciado entre letras) y el ATS no lo reconoce.
+- **Para revisar**: falta el teléfono, el correo sale al final del texto (pasa con los cuadros de texto de Word, aunque en la página se vea arriba), falta un título estándar de Experiencia, Formación o Habilidades, una sección sale vacía (suele pasar con tablas o columnas), la experiencia no tiene fechas, hay íconos que salen como caracteres ilegibles, letras unidas (ligaduras como «ﬁ») o palabras pegadas.
+
+Es aproximada: cada ATS usa su propio lector de PDF y esta prueba usa el del proyecto. Revisa la legibilidad, no la calidad del contenido ni el encaje con una oferta. El código está en `src/legibilidad.ts`.
+
 ## Buscar ofertas automáticamente
 
 ```bash
@@ -251,6 +266,7 @@ src/
   requisitos.ts     deduce si piden inglés y si pagan en dólares (filtros --sin-ingles y --en-dolares)
   reporte.ts        arma el reporte de la búsqueda
   documentos.ts     lee PDF o texto
+  legibilidad.ts    prueba sin IA de qué saca un lector automático (ATS) de la hoja de vida
   puntaje.ts        compara la salida con lo esperado
   argumentos.ts     lee y valida las opciones de la línea de comandos
   analizar.ts       comando para una oferta
@@ -259,6 +275,7 @@ src/
   olvidar.ts        borra memoria o caché
   evaluar.ts        comando de evaluación
   verificarCarta.ts comando que revisa un borrador de postulación
+  revisarLegibilidad.ts comando de la prueba de legibilidad
 docs/               jerarquía, comunicación y permisos del equipo, límite de gasto, regla de no inventar, memoria y entornos
 equipo-agentes/     fuente de los subagentes, comandos, control de permisos (hooks/) y settings.json de Claude Code; se copian a .claude/
 .claude/            la copia que lee Claude Code (idéntica a equipo-agentes/; lo comprueba npm test)
@@ -276,7 +293,7 @@ tests/              pruebas con Vitest
 - PDFs escaneados (imágenes) no tienen texto.
 - Los años de experiencia los calcula el modelo a partir de las fechas; con fechas ambiguas puede equivocarse.
 - La evaluación usa datos ficticios; falta medir con ofertas y hojas de vida reales.
-- El extractor de PDF a veces quita guiones y paréntesis («AES-256-GCM» queda «AES256GCM»), así que una cita bien copiada del PDF original puede no coincidir con el texto extraído.
+- El extractor de PDF quita el guion cuando una palabra se parte al final de una línea («AES-256-GCM» cortado en «AES-» y «256-GCM» queda «AES256-GCM»; «multi-tenant», «multitenant»), así que una cita bien copiada del PDF original puede no coincidir con el texto extraído. En una hoja de vida hecha en HTML se evita con `white-space: nowrap` en esos términos.
 - Una frase puede ir más allá de su cita («lideré» cuando la cita dice «construí»); ver [docs/regla-no-inventar.md](docs/regla-no-inventar.md).
 
 ## Configuración

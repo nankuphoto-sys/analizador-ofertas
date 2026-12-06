@@ -106,7 +106,7 @@ function buscarTelefono(texto: string): string | undefined {
   return undefined;
 }
 
-const MESES =
+export const MESES =
   "ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|set(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?" +
   "|jan(?:uary)?|february|march|apr(?:il)?|june|july|aug(?:ust)?|september|october|november|dec(?:ember)?";
 const FECHA = `(?:(?:${MESES})\\.?\\s+(?:de\\s+)?)?(?:19|20)\\d{2}|\\d{1,2}\\/(?:19|20)\\d{2}`;
